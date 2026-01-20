@@ -1,6 +1,27 @@
+create table District 
+(Id int identity(1,1) not null primary key, Dis_Name nvarchar(100) not null,Pcode int not null);
+
+delete from dbo.Demographic
+
+create table Thana
+(Id int identity (1,1)not null primary key, Tha_Nama nvarchar(80) not null, Dis_Id int foreign key references District(Id) not null);
 
 
+create table Village
+(Id int identity(1,1) not null primary key, Vill_Name nvarchar(100) not null,Tha_id int foreign key references Thana(Id) not null,
+Dis_Id int foreign key references District(Id) not null)
+
+select * from dbo.Village
+
+go
+create table Demographic
+(Id int identity(250800001,1) not null primary key, Person_name nvarchar(150),Gender nvarchar(20), Person_Mobile nvarchar(11), Email nvarchar(50),
+Vill_Id int foreign key references Village(Id))
+
+create table PeopleHouse
+(H_Id int identity(1,1) not null primary key,Demo_Id int foreign key references Demographic(Id),HouseNo nvarchar(20))
 --Insert data into District
+
 insert into District(Dis_Name,Pcode)values
 ('Panchagarh','5000'),('Thakurgaon','5100'),('Dinajpur','5200'),('Nilphamari','5300'),('Rangpur','5400'),('Lalmonirhat','5500'),('Kurigram','5600'),
 ('Gaibandha','5700'),('Bogra','5800'),('Joypurhat','5900'),('Naogaon','6500'),('Natore','6400'),('Sirajganj','6700'),('Pabna','6600'),('Rajshahi','6000'),
@@ -289,7 +310,6 @@ insert into PeopleHouse(Demo_Id,HouseNo)values
 (250800191,'H-GI291'),(250800192,'H-GJ292'),(250800193,'H-GK293'),(250800194,'H-GL294'),(250800195,'H-GM295'),(250800196,'H-GN296'),(250800197,'H-GO297'),(250800198,'H-GP298'),(250800199,'H-GQ299'),(250800200,'H-GR300');
 
 
-
 select * from dbo.Village where Id ='1'
 select * from dbo.Thana where Id='2'
 select * from dbo.District where id ='1'
@@ -420,224 +440,6 @@ on s.Customerid = c.CustomerID order by Deliverystatus
 
 select a.Saledate, sum(Totalamount)as 'Total Sales' from dbo.Sales a inner join dbo.Customerinfo b
 on a.Customerid = b.CustomerID group by Saledate
-
-
---Q1 Write a query to retrieve last 5 those invoices record whose invoice total is equal to the sum of payment total & credit total.
-
-select top 5*
-from dbo.Invoices where InvoiceTotal = PaymentTotal+CreditTotal order by InvoiceID desc
-
---Q2 Write a query to retrieve those invoices record whose date is later then 01/01/2016 or invoice total is more than 500 and invoice total must be 
---greater than sum of payment total and credit total.
-
-select * from dbo.Invoices where InvoiceDate > '2016-01-01' or (InvoiceTotal > 500  and InvoiceTotal > PaymentTotal+CreditTotal)
-
---Q3 Write a query to retrieve those invoices whose vendor states are all except ‘CA’, ‘NV’, ‘OR’ and invoice dates are later than 01/01/2016.
-
-select i.*, v.VendorState from dbo.Invoices i inner join dbo.Vendors v 
-on i.VendorID=v.VendorID
-where v.VendorState not in ('CA','NV','OR') and i.InvoiceDate > '2012-03-01'
-
---Q4  Write a query to retrieve invoices from 01/05/2016 to 31/05/2016.
-
-select * from Invoices where InvoiceDate between '2012-1-1' and '2012-12-1';
-
---Q5  Write a query to retrieve vendors whose vendor city starts with ‘SAN’.
- 
-select VendorCity from dbo.Vendors where VendorCity like 'SAN%'
-
---Q6 Write a query to retrieve vendors whose contact name has one of the following characters: a, e, i, o, u.
-
- select VendorContactFName+VendorContactLName as 'VendorName' from dbo.Vendors where VendorContactFName+VendorContactLName like '%[a,e,i,o,u]%'
-
---Q7 Write a query to find all vendors whose first letter of state starts with N and the next letter is one of A through J.
-
-select * from dbo.Vendors where VendorState like 'N[A-J]%'
-
---Q8 Write a query to find all vendors whose first letter of state starts with N and the next letter is not in K through Y.
-
-select * from dbo.Vendors where VendorState like 'N[^K-Y]%'
-
---Q9  Write a query to retrieve 11 through 20 records of vendors.
-
-select * from dbo.Vendors order by VendorID asc offset 10 rows fetch next 10 rows only
-
---Q10  Write a group query to retrieve invoices those average of invoice total is more than 2000.
-
-select InvoiceNumber, avg(InvoiceTotal) as 'Invoice Total' from dbo.Invoices group by InvoiceNumber having avg(InvoiceTotal) > 2000
-
---Q11  Give an example of CUBE operator.
-
-select v.VendorID,  i.InvoiceNumber, sum(i.InvoiceTotal) as 'Invoice' from dbo.Vendors v inner join dbo.Invoices i
-on v.VendorID=i.VendorID group by cube (v.VendorID, i.InvoiceNumber)
-
---Q12 Give an example of ROLLUP operator.
-
-select v.VendorID,  i.InvoiceNumber, sum(i.InvoiceTotal) as 'Invoice' from dbo.Vendors v inner join dbo.Invoices i
-on v.VendorID=i.VendorID group by rollup (v.VendorID, i.InvoiceNumber)
-
---Q13 Give an example of GROUPING SETS operator.
-
-select v.VendorID,  i.InvoiceNumber, sum(i.InvoiceTotal) as 'Invoice' from dbo.Vendors v inner join dbo.Invoices i
-on v.VendorID=i.VendorID group by grouping sets (v.VendorID, i.InvoiceNumber,(v.VendorID, i.InvoiceNumber),())
-
---Q14 Give an example of OVER clause.
-
-select InvoiceDate, sum(InvoiceTotal) over (partition by InvoiceDate order by InvoiceID) from dbo.Invoices
-
---Q15 Write a subquery to retrieve vendors who have invoices.
-
-select * from dbo.Vendors where VendorID in (select VendorID from dbo.Invoices)
-
---Q16 Give an example of ANY keyword.
-
-select * from dbo.Invoices where InvoiceID > any (select top 2 InvoiceID from dbo.Invoices)
-select * from dbo.Invoices where InvoiceID > any (select * from dbo.Invoices where InvoiceID in (3,4,5))
-
---Q17 Give an example of ALL keyword.
-
-select * from dbo.Invoices where InvoiceID > all (select top 2 InvoiceID from dbo.Invoices)
-
---Q18 Give an example of SOME keyword.
-
-select * from dbo.Invoices where InvoiceID > some (select top 2 InvoiceID from dbo.Invoices)
-
---Q19 Give an example of correlated subquery.
-
-select * from (select * from dbo.Vendors) v where exists (select * from dbo.Invoices i where i.VendorID=v.VendorID)
-
---Q20 Give an example of EXISTS operator.
-
-select * from (select * from dbo.Vendors) v where exists (select * from dbo.Invoices i where i.VendorID=v.VendorID)
-
---Q21 Give an example on CTE. ***
-go 
-with Inv as(select * from dbo.Invoices), 
-Ven as (select * from dbo.Vendors)
-select Ven.VendorName, Inv.InvoiceTotal from inv inner join Ven
-on Inv.VendorID = Ven.VendorID ;
---sample
-with mycte as (select * from dbo.Invoices) select * from mycte 
-
---Q22  Insert a vendor record.
-
-INSERT INTO [dbo].[Vendors] ([VendorName],[VendorAddress1],[VendorAddress2],[VendorCity],[VendorState],[VendorZipCode]
-,[VendorPhone],[VendorContactLName],[VendorContactFName],[DefaultTermsID],[DefaultAccountNo])
-     VALUES
-('Zobayer','Uttara','Sector 12','Uttara','Dh',1230,01957966833,'Ahmed','Mohim',1,100)
-
---Q23 Delete a vendor record.
-
-select * from dbo.Vendors where VendorZipCode ='1230'
-Delete from dbo.Vendors where VendorZipCode ='1230'
-
---Q24 Write a code to merge two row. ***
-
-merge dbo.InvoiceArchive a -- target table
-using dbo.Invoices b       -- sourse table
-on a.InvoiceId = b.InvoiceId
-when matched and b.Paymentdate is not null
-then 
-update set 
-a.Invoicetotal = b.Invoicetotal,
-a.paymenttotal = b.paymenttotal,
-a.credittotal = b.credittotal
-when not matched 
-then
-INSERT(InvoiceId,VendorID,InvoiceNumber,InvoiceDate,InvoiceTotal,PaymentTotal,CreditTotal,TermsID,InvoiceDueDate,PaymentDate)
-VALUES (InvoiceId,VendorID,InvoiceNumber,InvoiceDate,InvoiceTotal,PaymentTotal,CreditTotal,TermsID,InvoiceDueDate,PaymentDate);
-
---Q25 CASE function. ***
-
-select TermsID,TermsDescription,TermsDueDays,
-
-(case TermsID when 1 then 'One' when 2 then 'Two' when 3 then 'Three'
-else 'More then Three'end)SimpleCase, --Simple Case
-
-(case when TermsID=1 then 'One' when TermsID=2 then 'Two' when TermsID=3 then 'Three'
-else 'More then Three'end)SearchCase --Search Case
-from dbo.Terms
-
---Q26 IIF and CHOOSE functions. 
-
-select IIF (TermsDueDays > 20 , 'This is True', 'This is False ') as MyIIF, * from dbo.Terms
-
-select choose(3,'a','b','c')
-
---Q27 COALESCE and ISNULL functions.
-
-select coalesce (null, null,10,null,20)
-SELECT COALESCE(PaymentDate, NULL, '2025-12-12') FROM DBO.Invoices
-
-SELECT ISNULL(PaymentDate,'2025-12-12') FROM DBO.Invoices
-
---Q28 GROUPING function
-
-select b.VendorID, a.InvoiceDate, sum(InvoiceTotal) as 'Total' from dbo.Invoices a inner join dbo.Vendors b 
-on a.VendorID = b.VendorID
-group by rollup (b.VendorID, a.InvoiceDate, a.InvoiceTotal)
-
-select (case when grouping (b.VendorID)= 1 then '1010' else b.VendorID end )VendorID, 
-(case when grouping (a.InvoiceDate)= 1 then '2025-12-31' else a.InvoiceDate end )InvoiceDate, 
-sum(InvoiceTotal) as 'Total' from dbo.Invoices a inner join dbo.Vendors b 
-on a.VendorID = b.VendorID
-group by rollup (b.VendorID, a.InvoiceDate, a.InvoiceTotal)
-
---Q29 Ranking functions (ROW_NUMBER, RANK, DENSE_RANK, NTILE)
-
-select row_number() over (order by invoiceid) as Row_ID, VendorID from dbo.Invoices
-select row_number() over (partition by vendorid order by invoiceid) as Row_ID, VendorID from dbo.Invoices
-
-select RANK() over (order by invoiceid) as Row_ID, VendorID from dbo.Invoices
-select RANK() over (partition by vendorid order by invoiceid) as Row_ID, VendorID from dbo.Invoices
-
-select DENSE_RANK() over (order by invoiceid) as Row_ID, VendorID from dbo.Invoices
-select DENSE_RANK() over (partition by vendorid order by invoiceid) as Row_ID, VendorID from dbo.Invoices
-
-select NTILE(5) over (order by invoiceid) as Row_ID, VendorID from dbo.Invoices
-select NTILE(5) over (partition by vendorid order by invoiceid) as Row_ID, VendorID from dbo.Invoices
-
---Q30 Analytic functions (FIRST_VALUE, LAST_VALUE, LEAD, LAG, PERCENT_RANK, CUME_DIST, PERCENTILE_CONT, PERCENTILE_DISC
-
-select  s.SalesYear , s.SalesTotal  ,  sr.* , FIRST_VALUE(sr.RepFirstName + '' + sr.RepLastName)
- over ( partition by s.SalesYear   order by s.salesTotal desc ) HeightPerson ,
-
- Last_VALUE(sr.RepFirstName + '' + sr.RepLastName)
- over ( partition by s.SalesYear   order by s.salesTotal desc
- 
-  range between unbounded preceding and unbounded following
- ) LowesPerson
- from dbo.SalesRep sr 
- join dbo.Sales s
- on sr.RepID = s.RepID
-
- SELECT RepID, SalesYear, SalesTotal AS CurrentSales,
-LAG(SalesTotal, 3, 0) OVER (PARTITION BY RepID ORDER BY SalesYear)
-AS LastSales,
-SalesTotal -
-LAG(SalesTotal, 3, 0)
-OVER (PARTITION BY REPID ORDER BY SalesYear) AS Change
-FROM AP.dbo.Sales;
-
-
- SELECT RepID, SalesYear, SalesTotal AS CurrentSales,
-lead(SalesTotal, 3, 0) OVER (PARTITION BY RepID ORDER BY SalesYear)
-AS LastSales,
-SalesTotal -
-lead(SalesTotal, 3, 0)
-OVER (PARTITION BY REPID ORDER BY SalesYear) AS Change
-FROM AP.dbo.Sales;
-
-SELECT SalesYear, RepID, SalesTotal,
-PERCENT_RANK() OVER (PARTITION BY SalesYear ORDER BY SalesTotal)
-AS Pet_Rank,  --   (rownumber position [yearwise] - 1) / ( totalrownumber [yearwise] -1 )
-CUME_DIST() OVER (PARTITION BY SalesYear ORDER BY SalesTotal)
-AS CwneDist, -- rownumber / total rownumber,
-PERCENTILE_CONT(.5) WITHIN GROUP (ORDER BY SalesTotal)
-OVER (PARTITION BY SalesYear  ) AS pereentileCont,
-PERCENTILE_DISC(.5) WITHIN GROUP (ORDER BY SalesTotal)
-OVER (PARTITION BY SalesYear  ) AS PereentileDise
-FROM Sales;
 
 INSERT INTO Fruits (Name, Color, Taste, Season) VALUES 
 ('Apple', 'Red / Green', 'Sweet / Tart', 'Fall'),
